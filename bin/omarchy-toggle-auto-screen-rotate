@@ -1,0 +1,25 @@
+#!/bin/bash
+
+if [[ -f ~/.config/hypr/monitors.conf ]]; then
+  CONF=~/.config/hypr/monitors.conf
+
+  # Install iio-sensor-proxy and iio-hyprland if not installed
+  if ! command -v iio-sensor-proxy >/dev/null 2>&1
+  then
+    omarchy-pkg-add iio-sensor-proxy
+  fi
+  if ! command -v iio-hyprland >/dev/null 2>&1
+  then
+    omarchy-pkg-add iio-hyprland
+  fi
+
+  if grep -qxF -- "exec-once=iio-sensor-proxy" "$CONF"; then
+    # Remove existing line to untoggle
+    sed -i '/^exec-once=iio-hyprland$/d' "$CONF"
+    echo "Auto screen rotation disabled."
+  else
+    grep -qxF -- "exec-once=iio-hyprland" "$CONF" ||
+      echo "exec-once=iio-hyprland" >>"$CONF"
+    echo "Auto screen rotation enabled."
+  fi
+fi
